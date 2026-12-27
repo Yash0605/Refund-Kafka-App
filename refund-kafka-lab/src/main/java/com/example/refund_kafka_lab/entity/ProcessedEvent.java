@@ -16,4 +16,8 @@ public class ProcessedEvent {
     protected ProcessedEvent() {
     }
 
+    public ProcessedEvent(String eventId, Instant processedAt) {
+        this.eventId = eventId;
+        this.processedAt = processedAt;
+    }
 }

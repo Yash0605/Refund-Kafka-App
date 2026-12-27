@@ -1,6 +1,7 @@
 package com.example.refund_kafka_lab.consumer;
 
 import com.example.refund_kafka_lab.event.RefundEvent;
+import com.example.refund_kafka_lab.service.RefundProcessingService;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,11 @@ import org.springframework.stereotype.Component;
 @Component
 public class RefundEventConsumerService {
     private static final Logger log = LoggerFactory.getLogger(RefundEventConsumerService.class);
+    private final RefundProcessingService refundProcessingService;
+
+    RefundEventConsumerService(RefundProcessingService refundProcessingService){
+        this.refundProcessingService = refundProcessingService;
+    }
 
     @KafkaListener(topics = "${app.kafka.topic}")
     public void consume(ConsumerRecord<String, RefundEvent> record){
@@ -22,5 +28,7 @@ public class RefundEventConsumerService {
 
         log.info("Received event. Key={}, Partition={}, Offset={}, EventId = {}, EventType = {}",
                 key, partition, offset, eventId, eventType);
+
+        refundProcessingService.process(event);
     }
 }
