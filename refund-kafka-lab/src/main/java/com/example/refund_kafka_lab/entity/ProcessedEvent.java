@@ -1,0 +1,19 @@
+package com.example.refund_kafka_lab.entity;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import java.time.Instant;
+
+@Entity
+@Table(name = "processed_event")
+public class ProcessedEvent {
+    @Id
+    private String eventId;
+    private Instant processedAt;
+
+    protected ProcessedEvent() {
+    }
+
+}
