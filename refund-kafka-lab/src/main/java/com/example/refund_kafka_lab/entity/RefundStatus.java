@@ -1,8 +1,7 @@
 package com.example.refund_kafka_lab.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.example.refund_kafka_lab.domain.RefundState;
+import jakarta.persistence.*;
 
 import java.time.Instant;
 
@@ -13,8 +12,20 @@ public class RefundStatus {
     @Id
     private String requestId;
     private String customerId;
-    private String status;
+
+    @Enumerated(EnumType.STRING)
+    private RefundState status;
+
     private Instant updatedAt;
+
+    protected RefundStatus(){}
+
+    public RefundStatus(String requestId, String customerId, RefundState status, Instant updatedAt) {
+        this.requestId = requestId;
+        this.customerId = customerId;
+        this.status = status;
+        this.updatedAt = updatedAt;
+    }
 
     public String getRequestId() {
         return requestId;
@@ -32,11 +43,11 @@ public class RefundStatus {
         this.customerId = customerId;
     }
 
-    public String getStatus() {
+    public RefundState getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(RefundState status) {
         this.status = status;
     }
 
