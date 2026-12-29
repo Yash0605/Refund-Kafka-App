@@ -15,12 +15,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Service
 public class RefundProcessingService {
     private final ProcessedEventRepository processedEventRepository;
     private final RefundStatusRepository refundStatusRepository;
     private static final Logger log = LoggerFactory.getLogger(RefundProcessingService.class);
+    private final AtomicBoolean seenEvent = new AtomicBoolean(false);
 
     @PersistenceContext
     EntityManager entityManager;
@@ -43,6 +45,11 @@ public class RefundProcessingService {
         entityManager.flush();
 
         log.info("Flushed event!!");
+
+        if ("evt-day10-transient".equals(event.eventId())
+                && seenEvent.compareAndSet(false, true)) {
+            throw new IllegalStateException("Simulated temporary failure");
+        }
 
         Optional<RefundStatus> refundStatus = refundStatusRepository.findById(event.requestId());
         RefundState mappedRefundStatus = RefundState.fromEventType(event.eventType());
