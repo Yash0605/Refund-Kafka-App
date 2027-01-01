@@ -46,7 +46,7 @@ public class RefundProcessingService {
 
         log.info("Flushed event!!");
 
-        if ("evt-day10-transient".equals(event.eventId())
+        if ("evt-nonblocking-001".equals(event.eventId())
                 && seenEvent.compareAndSet(false, true)) {
             throw new IllegalStateException("Simulated temporary failure");
         }

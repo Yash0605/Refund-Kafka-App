@@ -1,6 +1,6 @@
 package com.example.refund_kafka_lab.config;
 
-import com.example.refund_kafka_lab.event.RefundEvent;
+import com.example.refund_kafka_lab.exception.UnsupportedRefundEventTypeException;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -14,14 +14,21 @@ import org.springframework.util.backoff.FixedBackOff;
 @Configuration
 public class KafkaConsumerConfig {
 
-    @Bean
-    public DefaultErrorHandler errorHandler(KafkaTemplate<String, RefundEvent> eventKafkaTemplate){
-        FixedBackOff fixedBackOff = new FixedBackOff(1000, 2);
+//    @Bean
+    public DefaultErrorHandler errorHandler(KafkaTemplate<String, Object> eventKafkaTemplate){
+        FixedBackOff fixedBackOff = new FixedBackOff(10000, 2);
 
         DeadLetterPublishingRecoverer deadLetterPublishingRecoverer = new DeadLetterPublishingRecoverer(eventKafkaTemplate);
         deadLetterPublishingRecoverer.setFailIfSendResultIsError(true);
 
-        return new DefaultErrorHandler(deadLetterPublishingRecoverer, fixedBackOff);
+        DefaultErrorHandler handler = new DefaultErrorHandler(deadLetterPublishingRecoverer, fixedBackOff);
+
+
+        handler.addNotRetryableExceptions(
+                UnsupportedRefundEventTypeException.class
+        );
+
+        return handler;
     }
 
     @Bean
