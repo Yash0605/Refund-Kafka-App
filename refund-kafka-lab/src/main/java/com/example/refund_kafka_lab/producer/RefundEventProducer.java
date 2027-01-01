@@ -12,18 +12,18 @@ import java.util.concurrent.CompletableFuture;
 
 @Service
 public class RefundEventProducer {
-    private final KafkaTemplate<String, RefundEvent> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
     private static final Logger log =
             LoggerFactory.getLogger(RefundEventProducer.class);
 
     @Value("${app.kafka.topic}")
     private String topic;
 
-    RefundEventProducer(KafkaTemplate<String, RefundEvent> kafkaTemplate){
+    RefundEventProducer(KafkaTemplate<String, Object> kafkaTemplate){
         this.kafkaTemplate = kafkaTemplate;
     }
 
-    public CompletableFuture<SendResult<String, RefundEvent>> publish(RefundEvent event){
+    public CompletableFuture<SendResult<String, Object>> publish(RefundEvent event){
         return kafkaTemplate.send(topic, event.customerId(), event)
                 .whenComplete((result, exception) -> {
                     if(exception == null){
